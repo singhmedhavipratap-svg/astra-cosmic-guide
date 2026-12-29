@@ -9,6 +9,7 @@ const TABS = [
   { name: 'panchang', title: 'Panchang', glyph: '☽' },
   { name: 'tarot', title: 'Tarot', glyph: '❖' },
   { name: 'assistant', title: 'Ask', glyph: '✧' },
+  { name: 'consult', title: 'Consult', glyph: 'ॐ' },
 ];
 
 export default function TabsLayout() {
