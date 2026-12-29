@@ -22,6 +22,16 @@ const SUGGESTIONS = [
   'What is my nakshatra?',
   'Tell me about my Kundli',
   "What is today's panchang?",
+  'What is my ascendant?',
+  'What is my current dasha?',
+  'When is a good time for my career?',
+  'When will I marry?',
+  'Will my finances improve?',
+  'What does my chart say about health?',
+  'What should I study?',
+  'When will I have children?',
+  'What remedy helps my Saturn?',
+  'Which gemstone suits me?',
 ];
 
 let messageSeq = 0;

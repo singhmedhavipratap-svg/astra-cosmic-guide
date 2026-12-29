@@ -162,3 +162,122 @@ function publicProfile(profile) {
     tz: profile.tz,
   };
 }
+
+// --- Pandit ji consult helpers ---
+
+export const DEFAULT_PANDITS = [
+  {
+    id: 'pandit-ramesh',
+    name: 'Pandit Ramesh Sharma',
+    specialty: 'Vedic astrology and remedies',
+    phone: '+91 98765 43210',
+  },
+  {
+    id: 'pandit-suresh',
+    name: 'Pandit Suresh Joshi',
+    specialty: 'Kundli and marriage matching',
+    phone: '+91 98123 45678',
+  },
+  {
+    id: 'pandit-anil',
+    name: 'Pandit Anil Mishra',
+    specialty: 'Panchang and muhurat',
+    phone: '+91 99887 76655',
+  },
+];
+
+const CONSULTATIONS_KEY = 'astra.consultations.v1';
+
+function localPanditReply(pandit, messages) {
+  const last = [...messages].reverse().find((message) => message.role === 'user');
+  const text = String(last ? last.text : '').trim();
+  if (!text) {
+    return `${pandit.name}: Namaste. Tell me your question and your birth details.`;
+  }
+  return `${pandit.name}: Thank you. I will study your chart and reply with guidance. For a detailed consult, please book a session.`;
+}
+
+export async function fetchPandits() {
+  if (!isBackendConfigured()) return DEFAULT_PANDITS;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/consult/pandits`);
+    if (!response.ok) throw new Error(`Server answered with status ${response.status}.`);
+    const data = await response.json();
+    return Array.isArray(data.pandits) && data.pandits.length ? data.pandits : DEFAULT_PANDITS;
+  } catch {
+    return DEFAULT_PANDITS;
+  }
+}
+
+export async function bookConsult(payload) {
+  if (!isBackendConfigured()) {
+    const id = `local-${Date.now()}`;
+    try {
+      const raw = await AsyncStorage.getItem(CONSULTATIONS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      list.unshift({ id, ...payload, createdAt: new Date().toISOString() });
+      await AsyncStorage.setItem(CONSULTATIONS_KEY, JSON.stringify(list));
+    } catch {
+      // Keep the booking in memory only if storage fails.
+    }
+    return { id, status: 'saved on this device' };
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/consult/bookings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(`Server answered with status ${response.status}.`);
+  return response.json();
+}
+
+export async function askPandit(pandit, messages, context) {
+  if (!isBackendConfigured()) {
+    return { reply: localPanditReply(pandit, messages), source: 'local', error: null };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    let token = null;
+    try {
+      token = await AsyncStorage.getItem(TOKEN_KEY);
+    } catch {
+      token = null;
+    }
+    const response = await fetch(`${API_BASE_URL}/api/consult/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        panditId: pandit.id,
+        messages: messages.map((message) => ({
+          role: message.role === 'assistant' ? 'assistant' : 'user',
+          content: message.text,
+        })),
+        context: context ? { profile: publicProfile(context.profile) } : undefined,
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Server answered with status ${response.status}.`);
+    const data = await response.json();
+    const reply =
+      data.reply ||
+      data.message ||
+      data.content ||
+      (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
+      '';
+    if (!String(reply).trim()) throw new Error('The server returned an empty answer.');
+    return { reply: String(reply).trim(), source: 'server', error: null };
+  } catch (error) {
+    const message = error && error.name === 'AbortError'
+      ? 'The server took too long to answer.'
+      : 'The ASTRA backend is not reachable.';
+    return { reply: localPanditReply(pandit, messages), source: 'local', error: message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
