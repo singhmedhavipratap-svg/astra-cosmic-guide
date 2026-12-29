@@ -42,6 +42,20 @@ ASTRA backend URL, and restart `expo start`. The app expects the backend to expo
 `POST /api/ai/chat` with `{ messages: [{ role, content }], context }` and to return
 `{ reply }` (or an OpenAI-style `choices[0].message.content`).
 
+## Build an APK without Android Studio
+
+The workflow `.github/workflows/android-debug-apk.yml` builds a debug APK in GitHub Actions and
+uploads it as an artifact. It runs on every push to `main`. To start it by hand, open the repo on
+GitHub, go to **Actions → Android debug APK → Run workflow**.
+
+When the run is green, open it and download **astra-cosmic-guide-debug-apk** under **Artifacts**.
+Unzip the download, copy `app-debug.apk` to your phone, and install it. Allow installs from
+this source when Android asks.
+
+The debug APK contains the JavaScript bundle (see `plugins/withDebugJsBundle.js`), so it runs
+without the Metro dev server. If Metro is running on the same device, the app loads from Metro
+instead. Debug keys sign this APK. It is for testing, not for the Play Store.
+
 ## Structure
 
 - `src/app/` – routes (Expo Router). `_layout.js` is the root stack. `(tabs)/` holds the five
@@ -52,6 +66,8 @@ ASTRA backend URL, and restart `expo start`. The app expects the backend to expo
 - `src/lib/api.js` – assistant client with an on-device fallback.
 - `src/data/` – tarot cards, zodiac reflections and quick-pick cities.
 - `assets/` – app icons.
+- `plugins/withDebugJsBundle.js` – config plugin that puts the JS bundle inside debug APKs.
+- `.github/workflows/android-debug-apk.yml` – builds the debug APK and uploads it as an artifact.
 
 ## Not included
 
