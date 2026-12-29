@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "ASTRA – Cosmic Guide",
+    "slug": "astra-cosmic-guide",
+    "scheme": "astra",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b1026",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.astra.cosmicguide"
+    },
+    "android": {
+      "package": "com.astra.cosmicguide",
+      "adaptiveIcon": {
+        "backgroundColor": "#0b1026",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
