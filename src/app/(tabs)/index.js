@@ -45,6 +45,12 @@ const MODULES = [
     text: 'A personal reading from your birth chart and today\'s sky.',
     href: '/daily-reading',
   },
+  {
+    glyph: '♥',
+    title: 'Kundli Milan',
+    text: 'Compare two birth charts and see a compatibility score.',
+    href: '/kundli-milan',
+  },
 ];
 
 export default function HomeScreen() {
