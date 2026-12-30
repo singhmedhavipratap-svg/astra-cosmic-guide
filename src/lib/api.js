@@ -98,12 +98,32 @@ function ordinal(number) {
   return `${n}${suffix}`;
 }
 
-// Ask the assistant. Uses the ASTRA backend when configured; otherwise, or on
-// any network error, falls back to the on-device guide.
-// messages: [{ role: 'user' | 'assistant', text }]
-export async function askAssistant(messages, context) {
+function publicProfile(profile) {
+  if (!profile) return undefined;
+  return {
+    name: profile.name,
+    date: profile.date,
+    time: profile.time,
+    place: profile.place,
+    latitude: profile.latitude,
+    longitude: profile.longitude,
+    tz: profile.tz,
+  };
+}
+
+function toChatMessages(messages) {
+  return messages.map((message) => ({
+    role: message.role === 'assistant' ? 'assistant' : 'user',
+    content: message.text,
+  }));
+}
+
+// Shared fetch helper for the ASTRA chat endpoints. Handles the backend check,
+// auth token, timeout, reply parsing, and offline fallback in one place.
+async function chatRequest({ endpoint, messages, context, extra = {}, fallbackReply }) {
+  const getFallback = typeof fallbackReply === 'function' ? fallbackReply : () => fallbackReply;
   if (!isBackendConfigured()) {
-    return { reply: localGuideReply(messages, context), source: 'local', error: null };
+    return { reply: getFallback(), source: 'local', error: null };
   }
 
   const controller = new AbortController();
@@ -115,17 +135,15 @@ export async function askAssistant(messages, context) {
     } catch {
       token = null;
     }
-    const response = await fetch(`${API_BASE_URL}/api/ai/chat`, {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
-        messages: messages.map((message) => ({
-          role: message.role === 'assistant' ? 'assistant' : 'user',
-          content: message.text,
-        })),
+        ...extra,
+        messages: toChatMessages(messages),
         context: context ? { profile: publicProfile(context.profile) } : undefined,
       }),
       signal: controller.signal,
@@ -144,23 +162,22 @@ export async function askAssistant(messages, context) {
     const message = error && error.name === 'AbortError'
       ? 'The server took too long to answer.'
       : 'The ASTRA backend is not reachable.';
-    return { reply: localGuideReply(messages, context), source: 'local', error: message };
+    return { reply: getFallback(), source: 'local', error: message };
   } finally {
     clearTimeout(timer);
   }
 }
 
-function publicProfile(profile) {
-  if (!profile) return undefined;
-  return {
-    name: profile.name,
-    date: profile.date,
-    time: profile.time,
-    place: profile.place,
-    latitude: profile.latitude,
-    longitude: profile.longitude,
-    tz: profile.tz,
-  };
+// Ask the assistant. Uses the ASTRA backend when configured; otherwise, or on
+// any network error, falls back to the on-device guide.
+// messages: [{ role: 'user' | 'assistant', text }]
+export async function askAssistant(messages, context) {
+  return chatRequest({
+    endpoint: '/api/ai/chat',
+    messages,
+    context,
+    fallbackReply: () => localGuideReply(messages, context),
+  });
 }
 
 // --- Pandit ji consult helpers ---
@@ -170,19 +187,19 @@ export const DEFAULT_PANDITS = [
     id: 'pandit-ramesh',
     name: 'Pandit Ramesh Sharma',
     specialty: 'Vedic astrology and remedies',
-    phone: '+91 98765 43210',
+    phone: '+91 72172 61940',
   },
   {
     id: 'pandit-suresh',
     name: 'Pandit Suresh Joshi',
     specialty: 'Kundli and marriage matching',
-    phone: '+91 98123 45678',
+    phone: '+91 72172 61940',
   },
   {
     id: 'pandit-anil',
     name: 'Pandit Anil Mishra',
     specialty: 'Panchang and muhurat',
-    phone: '+91 99887 76655',
+    phone: '+91 72172 61940',
   },
 ];
 
@@ -233,51 +250,11 @@ export async function bookConsult(payload) {
 }
 
 export async function askPandit(pandit, messages, context) {
-  if (!isBackendConfigured()) {
-    return { reply: localPanditReply(pandit, messages), source: 'local', error: null };
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-  try {
-    let token = null;
-    try {
-      token = await AsyncStorage.getItem(TOKEN_KEY);
-    } catch {
-      token = null;
-    }
-    const response = await fetch(`${API_BASE_URL}/api/consult/chat`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({
-        panditId: pandit.id,
-        messages: messages.map((message) => ({
-          role: message.role === 'assistant' ? 'assistant' : 'user',
-          content: message.text,
-        })),
-        context: context ? { profile: publicProfile(context.profile) } : undefined,
-      }),
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`Server answered with status ${response.status}.`);
-    const data = await response.json();
-    const reply =
-      data.reply ||
-      data.message ||
-      data.content ||
-      (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
-      '';
-    if (!String(reply).trim()) throw new Error('The server returned an empty answer.');
-    return { reply: String(reply).trim(), source: 'server', error: null };
-  } catch (error) {
-    const message = error && error.name === 'AbortError'
-      ? 'The server took too long to answer.'
-      : 'The ASTRA backend is not reachable.';
-    return { reply: localPanditReply(pandit, messages), source: 'local', error: message };
-  } finally {
-    clearTimeout(timer);
-  }
+  return chatRequest({
+    endpoint: '/api/consult/chat',
+    messages,
+    context,
+    extra: { panditId: pandit.id },
+    fallbackReply: () => localPanditReply(pandit, messages),
+  });
 }
