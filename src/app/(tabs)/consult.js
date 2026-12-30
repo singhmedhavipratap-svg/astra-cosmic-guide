@@ -232,15 +232,15 @@ export default function ConsultScreen() {
               <>
                 <Pressable
                   onPress={() => Linking.openURL(upiLink).catch(() => {})}
-                  style={({ pressed }) => [styles.button, { backgroundColor: '#0b6', marginTop: 8 }, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.button, styles.upiButton, pressed && styles.pressed]}
                 >
                   <Text style={styles.buttonText}>Pay via UPI</Text>
                 </Pressable>
                 <Image
                   source={{ uri: `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}` }}
-                  style={{ width: 200, height: 200, alignSelf: 'center', marginTop: 12 }}
+                  style={styles.qrImage}
                 />
-                <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Scan to pay</Text>
+                <Text style={styles.scanText}>Scan to pay</Text>
               </>
             ) : null}
           </ScrollView>
@@ -413,6 +413,9 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   buttonText: { color: '#1b1404', fontSize: 16, fontWeight: '700' },
   pressed: { opacity: 0.75 },
+  upiButton: { backgroundColor: '#0b6', marginTop: 8 },
+  qrImage: { width: 200, height: 200, alignSelf: 'center', marginTop: 12 },
+  scanText: { color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 4 },
   chat: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
   bubble: { maxWidth: '88%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 10, borderWidth: 1 },
   userBubble: { alignSelf: 'flex-end', backgroundColor: 'rgba(245, 194, 107, 0.16)', borderColor: COLORS.borderGold, borderBottomRightRadius: 4 },
