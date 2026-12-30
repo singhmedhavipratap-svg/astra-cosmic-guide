@@ -5,6 +5,7 @@ import {
   Linking,
   Platform,
   Pressable,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -207,12 +208,19 @@ export default function ConsultScreen() {
               )}
             </Pressable>
             {upiLink ? (
-              <Pressable
-                onPress={() => Linking.openURL(upiLink).catch(() => {})}
-                style={({ pressed }) => [styles.button, { backgroundColor: '#0b6', marginTop: 8 }, pressed && styles.pressed]}
-              >
-                <Text style={styles.buttonText}>Pay via UPI</Text>
-              </Pressable>
+              <>
+                <Pressable
+                  onPress={() => Linking.openURL(upiLink).catch(() => {})}
+                  style={({ pressed }) => [styles.button, { backgroundColor: '#0b6', marginTop: 8 }, pressed && styles.pressed]}
+                >
+                  <Text style={styles.buttonText}>Pay via UPI</Text>
+                </Pressable>
+                <Image
+                  source={{ uri: `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}` }}
+                  style={{ width: 200, height: 200, alignSelf: 'center', marginTop: 12 }}
+                />
+                <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Scan to pay</Text>
+              </>
             ) : null}
           </ScrollView>
         </KeyboardAvoidingView>
