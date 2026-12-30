@@ -39,6 +39,12 @@ const MODULES = [
     text: 'A short reflection for each of the twelve signs.',
     href: '/horoscope',
   },
+  {
+    glyph: '☉',
+    title: 'Daily Reading',
+    text: 'A personal reading from your birth chart and today\'s sky.',
+    href: '/daily-reading',
+  },
 ];
 
 export default function HomeScreen() {
