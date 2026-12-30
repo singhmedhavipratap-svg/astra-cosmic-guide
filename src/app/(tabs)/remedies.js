@@ -119,12 +119,16 @@ export default function RemediesScreen() {
 
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Mantras</Text>
-              {Object.entries(MANTRAS).map(([planet, mantra]) => (
-                <View key={planet} style={styles.row}>
-                  <Text style={styles.rowLabel}>{planet}</Text>
-                  <Text style={styles.rowText}>{mantra}</Text>
+              {ascendantRuler && MANTRAS[ascendantRuler] ? (
+                <View style={styles.row}>
+                  <Text style={styles.rowLabel}>{ascendantRuler} (Lagna lord)</Text>
+                  <Text style={styles.rowText}>{MANTRAS[ascendantRuler]}</Text>
                 </View>
-              ))}
+              ) : null}
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Moon</Text>
+                <Text style={styles.rowText}>{MANTRAS.Moon}</Text>
+              </View>
             </View>
 
             {weakPlanets.length > 0 ? (
