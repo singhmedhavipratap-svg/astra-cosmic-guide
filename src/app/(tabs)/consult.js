@@ -23,6 +23,8 @@ import {
   isBackendConfigured,
 } from '../../lib/api';
 
+const UPI_ID = '721726194022@ybl';
+
 let messageSeq = 0;
 function newMessageId(role) {
   messageSeq += 1;
@@ -109,7 +111,7 @@ export default function ConsultScreen() {
         fee,
       });
       setBookingStatus(`Booking saved (${result.id || 'done'}). ${result.status || ''}`.trim());
-      const link = `upi://pay?pa=721726194022@ybl&pn=${encodeURIComponent(selectedPandit.name)}&am=${fee}&cu=INR&tn=${encodeURIComponent('Consult ' + selectedPandit.name)}`;
+      const link = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(selectedPandit.name)}&am=${fee}&cu=INR&tn=${encodeURIComponent('Consult ' + selectedPandit.name)}`;
       setUpiLink(link);
       setBooking({ name: profile.name || '', phone: '', topic: '', preferredTime: '', fee: 100 });
     } catch (_error) {
