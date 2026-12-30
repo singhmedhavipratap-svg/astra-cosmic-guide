@@ -40,7 +40,7 @@ const MODULES = [
     href: '/horoscope',
   },
   {
-    glyph: '☉',
+    glyph: '★',
     title: 'Daily Reading',
     text: 'A personal reading from your birth chart and today\'s sky.',
     href: '/daily-reading',
