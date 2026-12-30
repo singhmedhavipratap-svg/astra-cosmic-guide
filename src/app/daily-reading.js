@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen, PageHeader, Card, Note } from '../components/ui';
+import { Screen, PageHeader, Card, Note, PrimaryButton } from '../components/ui';
 import { COLORS } from '../theme';
 import { useProfile, hasBirthDetails } from '../lib/profileStore';
 import { computeKundli, computePanchang, SIGNS } from '../lib/astro';
@@ -47,6 +47,11 @@ export default function DailyReadingScreen() {
             A personal reading needs your birth date, time and place. Add them in your profile, then
             come back.
           </Text>
+          <PrimaryButton
+            label="Open birth profile"
+            onPress={() => router.push('/profile')}
+            style={styles.emptyButton}
+          />
         </Card>
       </Screen>
     );
@@ -169,6 +174,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     marginTop: 8,
+  },
+  emptyButton: {
+    marginTop: 16,
   },
   note: {
     marginTop: 14,
