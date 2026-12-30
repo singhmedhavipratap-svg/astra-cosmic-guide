@@ -32,14 +32,16 @@ export default function ConsultScreen() {
   const { profile } = useProfile();
   const [pandits, setPandits] = useState(DEFAULT_PANDITS);
   const [selected, setSelected] = useState(null);
-  const [view, setView] = useState('list'); // list | book | chat
+  const [view, setView] = useState('list');
   const [booking, setBooking] = useState({
     name: profile.name || '',
     phone: '',
     topic: '',
     preferredTime: '',
+    fee: 100,
   });
   const [bookingStatus, setBookingStatus] = useState('');
+  const [upiLink, setUpiLink] = useState('');
   const [bookingBusy, setBookingBusy] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -58,6 +60,7 @@ export default function ConsultScreen() {
   const openBook = (pandit) => {
     setSelected(pandit.id);
     setBookingStatus('');
+    setUpiLink('');
     setView('book');
   };
 
@@ -88,6 +91,7 @@ export default function ConsultScreen() {
     setBookingBusy(true);
     setBookingStatus('');
     try {
+      const fee = Number(booking.fee) || 100;
       const result = await bookConsult({
         panditId: selectedPandit.id,
         panditName: selectedPandit.name,
@@ -95,9 +99,12 @@ export default function ConsultScreen() {
         phone: booking.phone.trim(),
         topic: booking.topic.trim(),
         preferredTime: booking.preferredTime.trim(),
+        fee,
       });
       setBookingStatus(`Booking saved (${result.id || 'done'}). ${result.status || ''}`.trim());
-      setBooking({ name: profile.name || '', phone: '', topic: '', preferredTime: '' });
+      const link = `upi://pay?pa=yourupi@paytm&pn=${encodeURIComponent(selectedPandit.name)}&am=${fee}&cu=INR&tn=${encodeURIComponent('Consult ' + selectedPandit.name)}`;
+      setUpiLink(link);
+      setBooking({ name: profile.name || '', phone: '', topic: '', preferredTime: '', fee: 100 });
     } catch (_error) {
       setBookingStatus('Could not save the booking. Please try again.');
     } finally {
@@ -178,6 +185,15 @@ export default function ConsultScreen() {
               placeholder="e.g. Tomorrow 6 pm"
               placeholderTextColor={COLORS.faint}
             />
+            <Text style={styles.label}>Consultation fee (INR)</Text>
+            <TextInput
+              style={styles.input}
+              value={String(booking.fee)}
+              onChangeText={(value) => setBooking((b) => ({ ...b, fee: value }))}
+              placeholder="100"
+              placeholderTextColor={COLORS.faint}
+              keyboardType="numeric"
+            />
             {bookingStatus ? <Text style={styles.status}>{bookingStatus}</Text> : null}
             <Pressable
               onPress={submitBooking}
@@ -190,6 +206,14 @@ export default function ConsultScreen() {
                 <Text style={styles.buttonText}>Save booking</Text>
               )}
             </Pressable>
+            {upiLink ? (
+              <Pressable
+                onPress={() => Linking.openURL(upiLink).catch(() => {})}
+                style={({ pressed }) => [styles.button, { backgroundColor: '#0b6', marginTop: 8 }, pressed && styles.pressed]}
+              >
+                <Text style={styles.buttonText}>Pay via UPI</Text>
+              </Pressable>
+            ) : null}
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
