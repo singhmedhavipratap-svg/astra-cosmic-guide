@@ -17,6 +17,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="horoscope" />
+        <Stack.Screen name="daily-reading" />
+        <Stack.Screen name="kundli-milan" />
       </Stack>
     </ProfileProvider>
   );
