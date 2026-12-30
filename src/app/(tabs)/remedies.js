@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -53,14 +52,18 @@ export default function RemediesScreen() {
 
   const chart = useMemo(() => {
     if (!complete) return null;
-    const result = computeKundli({
-      date: profile.date,
-      time: profile.time,
-      tz: profile.tz,
-      latitude: profile.latitude,
-      longitude: profile.longitude,
-    });
-    return result.error ? null : result;
+    try {
+      const result = computeKundli({
+        date: profile.date,
+        time: profile.time,
+        tz: profile.tz,
+        latitude: profile.latitude,
+        longitude: profile.longitude,
+      });
+      return result && result.error ? null : result;
+    } catch {
+      return null;
+    }
   }, [complete, profile.date, profile.time, profile.tz, profile.latitude, profile.longitude]);
 
   const ascendantRuler = chart ? chart.ascendant.sign.ruler : null;

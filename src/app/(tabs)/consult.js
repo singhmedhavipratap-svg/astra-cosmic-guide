@@ -33,7 +33,7 @@ export default function ConsultScreen() {
   const { profile } = useProfile();
   const [pandits, setPandits] = useState(DEFAULT_PANDITS);
   const [selected, setSelected] = useState(null);
-  const [view, setView] = useState('list');
+  const [view, setView] = useState('list'); // list | book | chat
   const [booking, setBooking] = useState({
     name: profile.name || '',
     phone: '',
@@ -50,7 +50,9 @@ export default function ConsultScreen() {
   const scrollRef = useRef(null);
 
   useEffect(() => {
-    fetchPandits().then(setPandits);
+    fetchPandits()
+      .then(setPandits)
+      .catch(() => setPandits(DEFAULT_PANDITS));
   }, []);
 
   const selectedPandit = useMemo(
@@ -89,10 +91,14 @@ export default function ConsultScreen() {
       setBookingStatus('Please enter your name and topic.');
       return;
     }
+    const fee = Number(booking.fee);
+    if (!Number.isFinite(fee) || fee <= 0) {
+      setBookingStatus('Please enter a valid fee (greater than 0).');
+      return;
+    }
     setBookingBusy(true);
     setBookingStatus('');
     try {
-      const fee = Number(booking.fee) || 100;
       const result = await bookConsult({
         panditId: selectedPandit.id,
         panditName: selectedPandit.name,
@@ -122,18 +128,31 @@ export default function ConsultScreen() {
     const next = [...messages, userMessage];
     setMessages(next);
     setChatBusy(true);
-    const result = await askPandit(selectedPandit, next.slice(-12), { profile });
-    setMessages((current) => [
-      ...current,
-      {
-        id: newMessageId('assistant'),
-        role: 'assistant',
-        text: result.reply,
-        source: result.source,
-        error: result.error,
-      },
-    ]);
-    setChatBusy(false);
+    try {
+      const result = await askPandit(selectedPandit, next.slice(-12), { profile });
+      setMessages((current) => [
+        ...current,
+        {
+          id: newMessageId('assistant'),
+          role: 'assistant',
+          text: result.reply,
+          source: result.source,
+          error: result.error,
+        },
+      ]);
+    } catch {
+      setMessages((current) => [
+        ...current,
+        {
+          id: newMessageId('assistant'),
+          role: 'assistant',
+          text: `${selectedPandit.name}: Sorry, I could not reply right now.`,
+          error: 'The ASTRA backend is not reachable.',
+        },
+      ]);
+    } finally {
+      setChatBusy(false);
+    }
   };
 
   if (view === 'book' && selectedPandit) {
