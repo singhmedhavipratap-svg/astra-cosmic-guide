@@ -182,24 +182,26 @@ export async function askAssistant(messages, context) {
 
 // --- Pandit ji consult helpers ---
 
+const PANDIT_PHONE = '+91 72172 61940';
+
 export const DEFAULT_PANDITS = [
   {
     id: 'pandit-ramesh',
     name: 'Pandit Ramesh Sharma',
     specialty: 'Vedic astrology and remedies',
-    phone: '+91 72172 61940',
+    phone: PANDIT_PHONE,
   },
   {
     id: 'pandit-suresh',
     name: 'Pandit Suresh Joshi',
     specialty: 'Kundli and marriage matching',
-    phone: '+91 72172 61940',
+    phone: PANDIT_PHONE,
   },
   {
     id: 'pandit-anil',
     name: 'Pandit Anil Mishra',
     specialty: 'Panchang and muhurat',
-    phone: '+91 72172 61940',
+    phone: PANDIT_PHONE,
   },
 ];
 
