@@ -1,0 +1,49 @@
+name: Publish APK to release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Workflow run ID that holds the APK artifact
+        required: true
+        default: '52798431853'
+  workflow_run:
+    workflows: ["Android debug APK"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-apk-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Attach app-debug.apk to v1.0.0
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download the APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cosmic-guide-debug-apk
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: apk
+
+      - name: Check the APK file is present
+        run: |
+          ls -la apk
+          test -f apk/app-debug.apk
+          echo "APK size: $(stat -c%s apk/app-debug.apk) bytes"
+
+      - name: Upload the APK to release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload v1.0.0 apk/app-debug.apk --clobber
+          gh release view v1.0.0 --json assets
